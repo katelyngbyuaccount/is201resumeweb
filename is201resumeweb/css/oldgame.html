@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ryan Gosling Match Game</title>
+  <style>
+    :root {
+      --primary: #92402e;
+      --secondary: #354a34;
+      --accent: #d9a54d;
+      --bg-color: #f5f2e8;
+      --text-color: #2e2e2e;
+      --card-bg: #ffffff;
+      --header-footer: #c3a9a3;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --display-font: Impact, Haettenschweiler, "Arial Narrow Bold", "Anton", sans-serif;
+      --body-font: "Arial Narrow", "Roboto Condensed", "Franklin Gothic Medium", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--body-font);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1, h2, h3, p, a, button, summary, .card-face {
+      font-family: var(--display-font);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .site-header {
+      width: 100%;
+      background: var(--header-footer);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .site-nav {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      padding: 18px 28px;
+    }
+
+    .menu-button {
+      color: #fff;
+      text-decoration: none;
+      font-size: 1rem;
+      padding: 12px 18px;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      letter-spacing: 0.16em;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1400px;
+      padding: 36px 20px 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 8vw, 6.5rem);
+      color: var(--primary);
+      text-align: center;
+      line-height: 0.92;
+      letter-spacing: 0.1em;
+      margin: 10px 0 26px;
+      text-shadow: 3px 3px 0 rgba(146, 64, 46, 0.12);
+    }
+
+    .game-card-shell {
+      width: min(900px, 100%);
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      padding: 28px 24px 34px;
+      margin-bottom: 32px;
+    }
+
+    .game-card-shell h2 {
+      margin: 0 0 12px;
+      text-align: center;
+      color: var(--secondary);
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      letter-spacing: 0.14em;
+      line-height: 0.95;
+    }
+
+    .game-card-shell p {
+      margin: 0 0 26px;
+      text-align: center;
+      color: var(--text-color);
+      font-size: 2rem;
+      line-height: 1.4;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .status-pill {
+      background: rgba(217, 165, 77, 0.18);
+      color: var(--secondary);
+      border: 2px solid rgba(53, 74, 52, 0.14);
+      border-radius: 999px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      font-family: var(--display-font);
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 18px;
+      width: 100%;
+    }
+
+    .memory-card {
+      position: relative;
+      height: 145px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .memory-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s ease;
+      transform-style: preserve-3d;
+    }
+
+    .memory-card.flipped .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-card.matched {
+      pointer-events: none;
+    }
+
+    .memory-card.matched .memory-card-inner {
+      opacity: 0;
+      transform: scale(0.75);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      line-height: 1.05;
+    }
+
+    .card-front {
+      
+        background: #92402e;
+      color: #fff8ef;
+      font-size: 1.2rem;
+      letter-spacing: 0.14em;
+    }
+
+    .card-back {
+      background: var(--card-bg);
+      color: var(--secondary);
+      transform: rotateY(180deg);
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+    }
+
+    .controls {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .play-again {
+      display: none;
+      color: #ffffff;
+      background: var(--secondary);
+      border: 2px solid transparent;
+      border-radius: 999px;
+      padding: 14px 26px;
+      font-size: 1rem;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .play-again:hover {
+      transform: translateY(-2px);
+    }
+
+    .play-again.show {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .site-footer {
+      width: 100%;
+      margin-top: auto;
+      background: var(--header-footer);
+      color: #fff8ef;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 28px;
+      font-family: var(--display-font);
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      .game-board {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+      }
+
+      .memory-card {
+        height: 130px;
+      }
+
+      .card-back {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      main {
+        padding: 26px 14px 50px;
+      }
+
+      h1 {
+        font-size: 2.4rem;
+      }
+
+      .game-card-shell {
+        padding: 22px 16px 26px;
+      }
+
+      .memory-card {
+        height: 115px;
+      }
+
+      .card-front,
+      .card-back {
+        font-size: 0.95rem;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+     <header class="site-header" id="top">
+        <nav class="site-nav" aria-label="Main navigation">
+            <details class="menu-dropdown">
+                <summary>Menu</summary>
+                <div class="menu-dropdown-list">
+                    <a href="./scratch.html">Home</a>
+                    <a href="./tableau.html">Tableau</a>
+                    <a href="./video.html">Video</a>
+                    <a href="./css/game.html">Game</a>
+                </div>
+            </details>
+        </nav>
+    </header>
+
+  <main>
+    <h1>Match the Ryan Gosling Character to the Movie</h1>
+
+    <section class="game-card-shell">
+      <p>Click two tiles to find the matching character and movie. Correct matches disappear.</p>
+
+      <div class="status-row">
+        <div class="status-pill" id="matches-count">Matches: 0 / 4</div>
+        <div class="status-pill" id="message">Find all 4 pairs</div>
+      </div>
+
+      <div class="game-board" id="game-board"></div>
+
+      <div class="controls">
+        <button class="play-again" id="play-again">Play Again</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Ryan Gosling Fan Page
+  </footer>
+
+  <script>
+    const pairs = [
+      { key: "barbie", left: "Ken", right: "Barbie" },
+      { key: "lalaland", left: "Sebastian Wilder", right: "La La Land" },
+      { key: "fallguy", left: "Colt Seavers", right: "The Fall Guy" },
+      { key: "hailmary", left: "Ryland Grace", right: "Project Hail Mary" }
+    ];
+
+    const board = document.getElementById("game-board");
+    const playAgainBtn = document.getElementById("play-again");
+    const matchesCount = document.getElementById("matches-count");
+    const message = document.getElementById("message");
+
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let matchedPairs = 0;
+
+    function buildDeck() {
+      const deck = [];
+
+      pairs.forEach(pair => {
+        deck.push({
+          text: pair.left,
+          pairKey: pair.key
+        });
+        deck.push({
+          text: pair.right,
+          pairKey: pair.key
+        });
+      });
+
+      return shuffle(deck);
+    }
+
+    function shuffle(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    function createBoard() {
+      board.innerHTML = "";
+      const deck = buildDeck();
+
+      deck.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "memory-card";
+        card.dataset.pair = item.pairKey;
+        card.dataset.text = item.text;
+
+        card.innerHTML = `
+          <div class="memory-card-inner">
+            <div class="card-face card-front"> </div>
+            <div class="card-face card-back">${item.text}</div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => flipCard(card));
+        board.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard) return;
+      if (card === firstCard) return;
+      if (card.classList.contains("matched")) return;
+
+      card.classList.add("flipped");
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      lockBoard = true;
+      checkForMatch();
+    }
+
+    function checkForMatch() {
+      const isMatch = firstCard.dataset.pair === secondCard.dataset.pair;
+
+      if (isMatch) {
+        disableCards();
+      } else {
+        unflipCards();
+      }
+    }
+
+    function disableCards() {
+      firstCard.classList.add("matched");
+      secondCard.classList.add("matched");
+
+      matchedPairs++;
+      matchesCount.textContent = `Matches: ${matchedPairs} / 4`;
+      message.textContent = "Match found";
+
+      resetTurn();
+
+      if (matchedPairs === 4) {
+        message.textContent = "You Win!";
+        playAgainBtn.classList.add("show");
+      }
+    }
+
+    function unflipCards() {
+      message.textContent = "Not a match";
+
+      setTimeout(() => {
+        firstCard.classList.remove("flipped");
+        secondCard.classList.remove("flipped");
+        resetTurn();
+        message.textContent = "Keep going";
+      }, 900);
+    }
+
+    function resetTurn() {
+      [firstCard, secondCard, lockBoard] = [null, null, false];
+    }
+
+    function resetGame() {
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+      matchedPairs = 0;
+      matchesCount.textContent = "Matches: 0 / 4";
+      message.textContent = "Find all 4 pairs";
+      playAgainBtn.classList.remove("show");
+      createBoard();
+    }
+
+    playAgainBtn.addEventListener("click", resetGame);
+
+    createBoard();
+  </script>
+</body>
+</html>
